@@ -1,0 +1,171 @@
+/* 🔥 EXTREME CYBERPUNK WATER-AI UI */
+
+/* == GLOBAL RESET == */
+*{margin:0; padding:0; box-sizing:border-box;}
+html, body{
+  height:100%;
+  font-family:"Poppins", sans-serif;
+  color:#e2e8f0;
+  overflow-x:hidden;
+}
+
+/* == 3D CYBER GRID BACKGROUND == */
+body{
+  background:#000;
+  position:relative;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:
+    linear-gradient(#0ff2 1px, transparent 1px),
+    linear-gradient(90deg, #0ff2 1px, transparent 1px);
+  background-size:60px 60px;
+  animation:gridMove 18s linear infinite;
+  opacity:0.08;
+}
+
+@keyframes gridMove{
+  from{transform:translateY(0);}
+  to{transform:translateY(60px);}
+}
+
+/* FLOATING NEON PARTICLES */
+body::after{
+  content:"";
+  position:fixed;
+  width:160%;
+  height:160%;
+  top:-30%; left:-30%;
+  background:url('https://i.ibb.co/sgfdjVR/particle2.png');
+  opacity:0.06;
+  animation:floatParticles 65s linear infinite;
+}
+
+@keyframes floatParticles{
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
+
+/* == ELECTRIC HOLOGRAM CARD == */
+.glass{
+  background:rgba(15,23,42,0.45);
+  backdrop-filter:blur(18px);
+  border-radius:20px;
+  border:1px solid rgba(0,255,255,0.22);
+  position:relative;
+  overflow:hidden;
+  box-shadow:
+    0 0 30px rgba(0,255,255,0.15),
+    inset 0 0 35px rgba(0,150,150,0.15);
+}
+
+.glass::before{
+  content:"";
+  position:absolute;
+  top:-120%; left:-120%;
+  width:300%; height:300%;
+  background:conic-gradient(
+    from 0deg,
+    transparent 10%,
+    rgba(0,255,255,0.3),
+    transparent 30%
+  );
+  animation:rotateGlow 8s linear infinite;
+}
+
+@keyframes rotateGlow{
+  to{transform:rotate(360deg);}
+}
+
+/* == SUPER NEON BUTTON == */
+.btn{
+  border:none;
+  padding:12px 18px;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  border-radius:12px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:#000;
+  background:linear-gradient(90deg,#00eaff,#00c3ff);
+  box-shadow:
+    0 0 10px #00eaff,
+    0 0 25px rgba(0,255,255,0.5);
+  transition:0.2s;
+}
+
+.btn:hover{
+  transform:scale(1.05);
+  box-shadow:
+    0 0 18px #00eaff,
+    0 0 40px rgba(0,255,255,0.7);
+}
+
+/* == PREDICTION RESULT BLAST EFFECT == */
+.pill-result{
+  padding:12px 18px;
+  border-radius:14px;
+  font-size:15px;
+  font-weight:600;
+  animation:blast 0.45s ease-out;
+}
+
+@keyframes blast{
+  0%{transform:scale(0.7); opacity:0;}
+  100%{transform:scale(1); opacity:1;}
+}
+
+/* RED ALERT */
+.pill-bad{
+  background:rgba(255,0,68,0.25);
+  border:2px solid #ff005d;
+  box-shadow:0 0 18px #ff005d, inset 0 0 25px rgba(255,0,80,0.4);
+}
+
+/* GREEN SAFE */
+.pill-good{
+  background:rgba(0,255,120,0.25);
+  border:2px solid #00ff99;
+  box-shadow:0 0 18px #00ff99, inset 0 0 25px rgba(0,255,140,0.4);
+}
+
+/* FORM INPUTS FUTURISTIC */
+input, select{
+  background:rgba(0,20,40,0.55);
+  border:1px solid rgba(0,200,255,0.25);
+  color:#d9faff;
+  padding:10px 14px;
+  border-radius:12px;
+  margin-top:4px;
+  transition:0.2s;
+}
+
+input:focus, select:focus{
+  border:1px solid #00eaff;
+  box-shadow:0 0 12px #00eaff;
+  background:rgba(0,40,70,0.65);
+}
+
+/* TOP BAR NEON */
+.topbar{
+  border:1px solid rgba(0,255,255,0.18);
+  border-radius:12px;
+  background:rgba(0,40,70,0.35);
+  box-shadow:0 0 12px rgba(0,255,255,0.2);
+  padding:12px 18px;
+}
+
+/* WOW ANIMATION ON SECTION LOAD */
+.view{
+  animation:fadeSlide 0.6s ease;
+}
+
+@keyframes fadeSlide{
+  from{opacity:0; transform:translateY(12px);}
+  to{opacity:1; transform:translateY(0);}
+}

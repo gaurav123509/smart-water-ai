@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AquaSense AI — Smart Water Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ==== GLOBAL RESET ==== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --primary-dark: #4f46e5;
+      --secondary: #ec4899;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg-main: #0f0f23;
+      --bg-card: #1a1a3a;
+      --bg-elevated: #252550;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: rgba(99, 102, 241, 0.2);
+      --glow-primary: rgba(99, 102, 241, 0.5);
+      --glow-accent: rgba(16, 185, 129, 0.4);
+    }
+
+    body {
+      font-family: 'Space Grotesk', -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animated mesh gradient background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+      animation: meshMove 20s ease infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes meshMove {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.1); }
+      66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+
+    /* Grid pattern overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ==== MAIN CONTAINER ==== */
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ==== HEADER ==== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 0;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 24px var(--glow-primary);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-title {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .user-info {
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .user-info.active {
+      display: flex;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .logout-btn:hover {
+      background: var(--danger);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+
+    /* ==== MAIN CONTENT ==== */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 2rem;
+      flex: 1;
+    }
+
+    /* ==== LEFT SIDEBAR ==== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 48px rgba(99, 102, 241, 0.2);
+      border-color: var(--primary);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .card-description {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .stat-item {
+      padding: 1rem;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary-light);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .tag {
+      padding: 0.5rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ==== RIGHT PANEL ==== */
+    .content-panel {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .screen-header {
+      margin-bottom: 0.5rem;
+    }
+
+    .screen-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .screen-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ==== FORM ELEMENTS ==== */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--glow-primary);
+      background: var(--bg-card);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .form-grid.full {
+      grid-template-columns: 1fr;
+    }
+
+    /* ==== BUTTONS ==== */
+    .btn {
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 8px 24px var(--glow-primary);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px var(--glow-primary);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card);
+      border-color: var(--primary);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ==== STAT CARDS ==== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .stat-card {
+      padding: 1.5rem;
+      background: var(--bg-elevated);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+    }
+
+    .stat-card-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .stat-card-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary-light);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ==== RESULT DISPLAY ==== */
+    .result-container {
+      margin-top: 1.5rem;
+      min-height: 80px;
+    }
+
+    .result-card {
+      padding: 1.5rem 2rem;
+      border-radius: 16px;
+      border: 2px solid;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      animation: slideIn 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .result-success {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--accent);
+      color: #6ee7b7;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+    }
+
+    .result-danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--danger);
+      color: #fca5a5;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+    }
+
+    .result-loading {
+      background: var(--bg-elevated);
+      border-color: var(--primary);
+      color: var(--primary-light);
+      box-shadow: 0 8px 24px var(--glow-primary);
+    }
+
+    /* ==== ERROR MESSAGE ==== */
+    .error-message {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 0.5rem;
+      display: none;
+      font-weight: 500;
+    }
+
+    .error-message.show {
+      display: block;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    /* ==== NOTE TEXT ==== */
+    .note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      border-left: 3px solid var(--primary);
+    }
+
+    /* ==== RESPONSIVE ==== */
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-group {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">💧</div>
+        <div class="logo-text">
+          <div class="logo-title">AquaSense AI</div>
+          <div class="logo-subtitle">Smart Water Management System</div>
+        </div>
+      </div>
+      <div class="user-info" id="userInfo">
+        <span class="user-name" id="userName">Manager</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="info-card">
+          <h2 class="card-title">System Overview</h2>
+          <p class="card-description">
+            Advanced AI-powered water shortage prediction system for large residential societies.
+            Analyzes climate data, demand patterns, and supply metrics to forecast daily water requirements.
+          </p>
+          <div class="stat-grid">
+            <div class="stat-item">
+              <div class="stat-label">Daily Demand</div>
+              <div class="stat-value" id="heroDemand">30,000 L</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Supply Status</div>
+              <div class="stat-value" id="heroSupply">0 L</div>
+            </div>
+          </div>
+          <div class="tags">
+            <span class="tag">AI-Powered</span>
+            <span class="tag">Real-time Analysis</span>
+            <span class="tag">Satna Society</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT CONTENT PANEL -->
+      <main class="content-panel">
+        <!-- LOGIN SCREEN -->
+        <section id="screen-login" class="screen active">
+          <div class="screen-header">
+            <h1 class="screen-title">Welcome Back</h1>
+            <p class="screen-subtitle">
+              Enter your credentials to access the water management console.
+              This is a demo system - any username will work.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input 
+              type="text" 
+              id="loginUser" 
+              class="form-input" 
+              placeholder="Enter your name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input 
+              type="password" 
+              id="loginPass" 
+              class="form-input" 
+              placeholder="Demo mode - not validated"
+            />
+          </div>
+
+          <div class="error-message" id="loginErr">
+            Please enter a username to continue.
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="doLogin()">
+            Sign In
+          </button>
+        </section>
+
+        <!-- APARTMENT SCREEN -->
+        <section id="screen-apartment" class="screen">
+          <div class="screen-header">
+            <h1 class="screen-title">Apartment Configuration</h1>
+            <p class="screen-subtitle">
+              Configure your society's resident count and daily water consumption per person.
+              The system will automatically calculate total daily demand.
+            </p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Total Residents</label>
+              <select id="residents" class="form-select">
+                <option value="200">200 Residents</option>
+                <option value="300">300 Residents</option>
+                <option value="500">500 Residents</option>
+                <option value="800">800 Residents</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Liters per Person (Daily)</label>
+              <input 
+                type="number" 
+                id="liters" 
+                class="form-input" 
+                value="150"
+                placeholder="150"
+              />
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-card-label">Residents</div>
+              <div class="stat-card-value" id="showRes">200</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Daily Demand</div>
+              <div class="stat-card-value" id="showNeed">30,000 L</div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-secondary" onclick="backToLogin()">← Back</button>
+            <button class="btn btn-primary" onclick="gotoPredict()">Continue →</button>
+          </div>
+
+          <div class="note">
+            <strong>Formula:</strong> Daily Demand = Total Residents × Liters per Person
+            <br>This calculated value will be used as the required water amount for predictions.
+          </div>
+        </section>
+
+        <!-- PREDICTION SCREEN -->
+        <section id="screen-predict" class="screen">
+          <div class="screen-header">
+            <h1 class="screen-title">Water Shortage Prediction</h1>
+            <p class="screen-subtitle">
+              Enter today's environmental conditions and current water supply to get an AI-powered
+              prediction of potential water shortage risks.
+            </p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Temperature (°C)</label>
+              <input 
+                type="number" 
+                id="temp" 
+                class="form-input" 
+                placeholder="e.g. 32"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Humidity (%)</label>
+              <input 
+                type="number" 
+                id="humidity" 
+                class="form-input" 
+                placeholder="e.g. 60"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Rainfall (mm)</label>
+              <input 
+                type="number" 
+                id="rainfall" 
+                class="form-input" 
+                placeholder="e.g. 5"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Available Water (L)</label>
+              <input 
+                type="number" 
+                id="supply" 
+                class="form-input" 
+                placeholder="e.g. 25000"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Required Water (L)</label>
+              <input 
+                type="number" 
+                id="required" 
+                class="form-input" 
+                readonly
+              />
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-secondary" onclick="backToApartment()">← Back</button>
+            <button class="btn btn-primary btn-full" onclick="doPredict()">
+              🔍 Run AI Prediction
+            </button>
+          </div>
+
+          <div class="result-container" id="resultBox"></div>
+
+          <div class="note">
+            <strong>How it works:</strong> The AI model analyzes the relationship between climate factors
+            (temperature, humidity, rainfall), water supply, and demand to predict potential shortages.
+            Based on decision tree algorithms inspired by SPSS Modeler.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Screen navigation
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Login functionality
+    function doLogin() {
+      const user = document.getElementById('loginUser').value.trim();
+      const err = document.getElementById('loginErr');
+      const userInfo = document.getElementById('userInfo');
+      const userName = document.getElementById('userName');
+
+      if (!user) {
+        err.classList.add('show');
+        return;
+      }
+
+      err.classList.remove('show');
+      userName.textContent = user;
+      userInfo.classList.add('active');
+      showScreen('screen-apartment');
+    }
+
+    function logout() {
+      document.getElementById('userInfo').classList.remove('active');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      showScreen('screen-login');
+    }
+
+    function backToLogin() {
+      showScreen('screen-login');
+    }
+
+    function backToApartment() {
+      showScreen('screen-apartment');
+    }
+
+    // Apartment demand calculation
+    const resSel = document.getElementById('residents');
+    const litInput = document.getElementById('liters');
+
+    function updateDemand() {
+      const r = Number(resSel.value || 0);
+      const l = Number(litInput.value || 0);
+      const demand = r * l;
+
+      document.getElementById('showRes').textContent = r;
+      document.getElementById('showNeed').textContent = demand.toLocaleString() + ' L';
+      document.getElementById('heroDemand').textContent = demand.toLocaleString() + ' L';
+      document.getElementById('heroSupply').textContent = '0 L';
+      localStorage.setItem('required_water', demand);
+    }
+
+    resSel.addEventListener('change', updateDemand);
+    litInput.addEventListener('input', updateDemand);
+    updateDemand();
+
+    function gotoPredict() {
+      const req = localStorage.getItem('required_water') || 0;
+      document.getElementById('required').value = req;
+      document.getElementById('heroSupply').textContent = '0 L';
+      showScreen('screen-predict');
+    }
+
+    // Prediction functionality
+    async function doPredict() {
+      const payload = {
+        temp: Number(document.getElementById('temp').value || 0),
+        humidity: Number(document.getElementById('humidity').value || 0),
+        rainfall: Number(document.getElementById('rainfall').value || 0),
+        supply: Number(document.getElementById('supply').value || 0),
+        required: Number(document.getElementById('required').value || 0),
+      };
+
+      const box = document.getElementById('resultBox');
+      box.innerHTML = `
+        <div class="result-card result-loading">
+          <span>🔄</span>
+          <span>Analyzing water shortage risk...</span>
+        </div>
+      `;
+
+      try {
+        const resp = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!resp.ok) {
+          throw new Error('Server error: ' + resp.status);
+        }
+
+        const data = await resp.json();
+        document.getElementById('heroSupply').textContent = payload.supply.toLocaleString() + ' L';
+
+        if (data.prediction === 'Yes') {
+          box.innerHTML = `
+            <div class="result-card result-danger">
+              <span>🚨</span>
+              <span>High Risk: Water Shortage Expected — Arrange extra tankers or reduce usage immediately!</span>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="result-card result-success">
+              <span></span>
+              <span>Safe: No Shortage Predicted — Current supply is sufficient for today's needs.</span>
+            </div>
+          `;
+        }
+      } catch (e) {
+        box.innerHTML = `
+          <div class="result-card result-loading">
+            <span>⚠️</span>
+            <span>Network error: ${e.message}</span>
+          </div>
+        `;
+      }
+    }
+
+    // Auto-focus first input on screen change
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new MutationObserver(() => {
+        const activeScreen = document.querySelector('.screen.active');
+        if (activeScreen) {
+          const firstInput = activeScreen.querySelector('input, select');
+          if (firstInput && document.activeElement !== firstInput) {
+            setTimeout(() => firstInput.focus(), 100);
+          }
+        }
+      });
+
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    });
+  </script>
+</body>
+</html>
